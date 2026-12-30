@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>Onyx для Windows</title>
+<title>Onyx</title>
 <meta name="claude:search" content="Прототип мессенджера «Onyx» для Windows: чёрно-белый стеклянный интерфейс в духе iOS. Можно переключать чаты, писать демо-сообщения, ставить свою аватарку и смотреть анимации.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -71,16 +71,33 @@ dialog.glass{position:fixed}
 .m img,.m video{display:block;max-width:100%;max-height:320px;border-radius:14px}.m a{color:inherit}.m .who{display:block;color:var(--dim)}.m .time{font-size:11px;opacity:.55;margin-left:8px}
 #back{display:none}dialog{max-height:92vh;overflow:auto}
 @media(max-width:640px){#app{padding:8px}aside{width:100%}main,body.chatting aside{display:none}body.chatting main{display:flex}#back{display:block}footer{gap:4px}}
+*{-webkit-tap-highlight-color:transparent}body{user-select:none}input,.m{user-select:text}
+dialog input[type=password]{display:block;width:100%;margin:8px 0;padding:10px 14px;border:0;border-radius:22px;background:var(--g);outline:0}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0}.opt select{color:#fff;background:#2a2a2c;border:0;border-radius:16px;padding:8px}
+#app{font-size:var(--size,15px);padding:calc(12px + var(--top,0px)) 12px calc(12px + var(--bot,0px))}
+.m.my{background:var(--bubble,#f2f2f2)}
+html[data-theme=graphite] body{background:#1b1b1d}html[data-theme=night] body{background:#07101f}html[data-theme=pure] body:before{display:none}
+html[data-wall=dots] #msgs{background:radial-gradient(rgba(255,255,255,.14) 1.5px,transparent 2px) 0 0/22px 22px}
+html[data-wall=grid] #msgs{background:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px) 0 0/28px 28px}
+html[data-wall=lines] #msgs{background:repeating-linear-gradient(45deg,transparent 0 16px,rgba(255,255,255,.07) 16px 17px)}
+html[data-motion=off] *,html[data-motion=off] body:before{animation:none!important;transition:none!important}
+#mic{touch-action:none}footer #send{display:none}footer.typed #send{display:block}footer.typed #mic{display:none}
+#rec{position:fixed;left:50%;bottom:calc(90px + var(--bot,0px));transform:translateX(-50%);padding:12px 20px;border-radius:30px;white-space:nowrap;z-index:9;background:#222}
+#rec[hidden]{display:none}
+@media(pointer:coarse){body:before{animation:none}.glass{backdrop-filter:none;background:rgba(255,255,255,.1)}.glass:after{display:none}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}@keyframes pop{from{opacity:0;transform:translateY(20px) scale(.92)}}@keyframes ch{from{opacity:0}}
+body.chatting main{animation:slide .25s ease-out}#app{gap:8px;padding:calc(8px + var(--top,0px)) 8px calc(8px + var(--bot,0px))}}
+@keyframes slide{from{transform:translateX(30%);opacity:0}}
 </style>
 </head>
 <body>
 <div id="app">
 <aside class="glass"><button id="logo">Onyx</button><div id="list"></div>
-<button class="chat" id="me"><span class="ava">Я</span><div>Профиль<small>аватарка и описание</small></div></button></aside>
+<button class="chat" id="me"><span class="ava">Я</span><div>Профиль</div></button></aside>
 <main>
 <header class="glass"><button class="round" id="back" aria-label="Назад">‹</button><span class="ava" id="hAva"></span><div><h1 id="hName"></h1><small id="hSub"></small></div></header>
 <div id="msgs"></div>
-<footer class="glass"><button class="round" id="clip" aria-label="Прикрепить">+</button><input type="file" id="any" multiple hidden><div class="field"><input type="text" id="text" placeholder="Сообщение" aria-label="Сообщение" autocomplete="off"><div id="mirror" aria-hidden="true"></div><div id="caret"></div></div><button class="round" id="mic" aria-label="Голосовое">●</button><button class="round" id="send" aria-label="Отправить">➤</button></footer>
+<footer class="glass"><button class="round" id="clip" aria-label="Прикрепить">+</button><input type="file" id="any" multiple hidden><div class="field"><input type="text" id="text" placeholder="Сообщение" aria-label="Сообщение" autocomplete="off"><div id="mirror" aria-hidden="true"></div><div id="caret"></div></div><button class="round" id="mic" aria-label="Голосовое"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button><button class="round" id="send" aria-label="Отправить">➤</button></footer>
 </main>
 </div>
 <dialog id="prof" class="glass">
@@ -88,17 +105,16 @@ dialog.glass{position:fixed}
 <label class="btn">Выбрать фото<input type="file" id="file" accept="image/*" hidden></label>
 <input type="text" id="name" placeholder="Имя" aria-label="Имя">
 <input type="text" id="about" placeholder="О себе" aria-label="О себе">
-<input type="text" id="server" placeholder="Адрес сервера" aria-label="Адрес сервера">
-<input type="text" id="code" placeholder="Код приглашения" aria-label="Код приглашения">
-<input type="text" id="acc" placeholder="Код аккаунта" aria-label="Код аккаунта (секретный)"><small style="display:block;color:var(--dim)">Код аккаунта секретный. Вставь его на другом своём устройстве.</small>
-<button class="btn" id="close">Готово</button>
+<button class="btn" id="close">Готово</button><button class="btn" id="opts">Настройки</button>
 </dialog>
+<div id="rec" class="glass" hidden></div>
+<dialog id="set" class="glass"><h2>Настройки</h2><label class="opt">Тема<select id="theme"><option value="">Чёрная</option><option value="graphite">Графит</option><option value="night">Полночь</option><option value="pure">AMOLED без света</option></select></label><label class="opt">Обои чата<select id="wall"><option value="">Нет</option><option value="dots">Точки</option><option value="grid">Сетка</option><option value="lines">Диагонали</option></select></label><label class="opt">Мои пузыри<select id="bubble"><option value="#f2f2f2">Белые</option><option value="#8ab4ff">Голубые</option><option value="#c3a6ff">Сиреневые</option><option value="#8fe0b0">Мятные</option></select></label><label class="opt">Размер текста<select id="size"><option value="15px">Обычный</option><option value="13px">Мелкий</option><option value="18px">Крупный</option></select></label><label class="opt">Анимации<select id="motion"><option value="">Все</option><option value="off">Выключены</option></select></label><label class="opt">Enter отправляет<select id="enter"><option value="">Да</option><option value="off">Нет</option></select></label><button class="btn" id="logout">Выйти из аккаунта</button><button class="btn" id="setok">Готово</button></dialog>
+<dialog id="auth" class="glass"><h2>Onyx</h2><input type="text" id="server" placeholder="Адрес сервера" aria-label="Адрес сервера"><input type="text" id="code" placeholder="Код приглашения" aria-label="Код приглашения"><input type="text" id="login" placeholder="Логин" aria-label="Логин"><input type="password" id="pass" placeholder="Пароль" aria-label="Пароль"><input type="text" id="old" placeholder="Старый код аккаунта (если есть)" aria-label="Старый код аккаунта (если есть)"><p id="err" role="alert"></p><button class="btn" id="in">Войти</button><button class="btn" id="up">Зарегистрироваться</button></dialog>
 <script>
 const $=id=>document.getElementById(id),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 let p={name:"",about:"",pic:"",server:"",code:""},ws,timer,users=[],msgs=[],cur="",unread={},rec;
 try{p=Object.assign(p,JSON.parse(localStorage.getItem("echo-profile")))}catch(e){}
 const save=()=>{try{localStorage.setItem("echo-profile",JSON.stringify(p))}catch(e){}};
-if(!p.uid)p.uid=crypto.randomUUID();if(!p.key)p.key=crypto.randomUUID();save();
 const host=()=>p.server.replace(/^\w+:\/\//,"").replace(/\/+$/,""),local=()=>/^(localhost|127\.)/.test(host());
 const url=(path,q="",w)=>(w?(local()?"ws":"wss"):(local()?"http":"https"))+"://"+host()+path+"?"+new URLSearchParams({code:p.code,uid:p.uid,key:p.key})+q;
 const user=id=>users.find(u=>u.uid===id)||{name:"Аноним",pic:""};
@@ -106,7 +122,7 @@ const chatOf=m=>m.dst===""?"":m.src===p.uid?m.dst:m.src;
 function ava(e,name,pic){e.style.backgroundImage=pic?`url("${pic}")`:"";e.textContent=pic?"":(name[0]||"?")}
 const pill=el("div");pill.id="pill";
 function list(anim){
- const ids=["",...users.filter(u=>u.uid!==p.uid).map(u=>u.uid)];
+ const ids=["",...users.filter(u=>u.uid!==p.uid&&u.reg).map(u=>u.uid)];
  $("list").replaceChildren(pill,...ids.map(id=>{
   const u=id?user(id):{name:"Банда",pic:""},last=msgs.filter(m=>chatOf(m)===id).at(-1);
   const b=el("button","chat"+(id===cur?" on":""));b.style.width="100%";if(!anim)b.style.animation="none";
@@ -168,21 +184,43 @@ async function upload(blob,fname){
 }
 $("clip").onclick=()=>$("any").click();
 $("any").onchange=e=>{[...e.target.files].forEach(f=>upload(f,f.name));e.target.value=""};
-$("mic").onclick=async()=>{
- if(rec){rec.stop();return}
- try{const st=await navigator.mediaDevices.getUserMedia({audio:true}),parts=[],r=new MediaRecorder(st);
-  r.ondataavailable=e=>parts.push(e.data);
-  r.onstop=()=>{st.getTracks().forEach(t=>t.stop());rec=null;$("mic").textContent="●";upload(new Blob(parts,{type:"audio/webm"}),"Голосовое.webm")};
-  r.start();rec=r;$("mic").textContent="■"}catch(e){alert("Нет доступа к микрофону")}
+let hold=false,x0=0,drop=false,tick;
+const stop=cancel=>{hold=false;drop=drop||cancel;clearInterval(tick);$("rec").hidden=true;if(rec&&rec.state==="recording")rec.stop()};
+$("mic").onpointerdown=async e=>{
+ if(hold||rec)return;hold=true;drop=false;x0=e.clientX;$("mic").setPointerCapture(e.pointerId);
+ try{const st=await navigator.mediaDevices.getUserMedia({audio:true});
+  if(!hold){st.getTracks().forEach(t=>t.stop());return}
+  const parts=[],r=new MediaRecorder(st),t0=Date.now();rec=r;
+  r.ondataavailable=ev=>parts.push(ev.data);
+  r.onstop=()=>{st.getTracks().forEach(t=>t.stop());rec=null;if(!drop&&Date.now()-t0>700)upload(new Blob(parts,{type:"audio/webm"}),"Голосовое.webm")};
+  r.start();const draw_=()=>{$("rec").hidden=false;$("rec").textContent="● Запись голосового "+Math.floor((Date.now()-t0)/1000)+" с · ← отмена"};draw_();tick=setInterval(draw_,250);
+ }catch(err){hold=false;alert("Нет доступа к микрофону")}
 };
-function show(){$("acc").value=p.uid+":"+p.key;ava($("big"),p.name||"Я",p.pic);ava($("me").firstElementChild,p.name||"Я",p.pic);for(const k of ["name","about","server","code"])$(k).value=p[k]}
+$("mic").onpointermove=e=>{if(hold&&x0-e.clientX>80)stop(true)};
+$("mic").onpointerup=()=>stop(false);$("mic").onpointercancel=()=>stop(true);$("mic").oncontextmenu=e=>e.preventDefault();
+function show(){ava($("big"),p.name||"Я",p.pic);ava($("me").firstElementChild,p.name||"Я",p.pic);for(const k of ["name","about"])$(k).value=p[k]}
 $("me").onclick=()=>{show();$("prof").showModal()};
-$("close").onclick=()=>{const [u,k]=$("acc").value.trim().split(":");if(u&&k&&u!==p.uid){p.uid=u;p.key=k;p.name=p.about=p.pic="";for(const i of ["name","about"])$(i).value="";msgs=[];cur=""}for(const k of ["name","about","server","code"])p[k]=$(k).value.trim();save();show();$("prof").close();connect()};
+$("close").onclick=()=>{for(const k of ["name","about"])p[k]=$(k).value.trim();save();show();$("prof").close();sendMe()};
+const D={theme:"",wall:"",bubble:"#f2f2f2",size:"15px",motion:"",enter:""};
+function look(){const h=document.documentElement;for(const k in D){const v=p[k]??D[k];$(k).value=v;h.dataset[k]=v}h.style.setProperty("--bubble",$("bubble").value);h.style.setProperty("--size",$("size").value)}
+for(const k in D)$(k).onchange=()=>{p[k]=$(k).value;save();look()};
+$("opts").onclick=()=>{$("prof").close();$("set").showModal()};$("setok").onclick=()=>$("set").close();
+$("logout").onclick=()=>{for(const k of ["login","uid","key","name","about","pic"])p[k]="";save();location.reload()};
+async function enter(reg){
+ p.server=$("server").value.trim();p.code=$("code").value.trim();const login=$("login").value.trim();$("err").textContent="Секунду…";
+ try{const r=await fetch((local()?"http":"https")+"://"+host()+"/auth?code="+encodeURIComponent(p.code),{method:"POST",body:JSON.stringify({reg,login,pass:$("pass").value,old:reg?$("old").value:""})});
+  const t=await r.text();let d;try{d=JSON.parse(t)}catch(e){throw 0}
+  if(d.error){$("err").textContent=d.error;return}
+  Object.assign(p,{uid:d.uid,key:d.key,login,name:"",about:"",pic:""});save();$("auth").close();connect();
+ }catch(e){$("err").textContent="Нет связи: проверь адрес и код приглашения"}
+}
+$("in").onclick=()=>enter(false);$("up").onclick=()=>enter(true);$("auth").oncancel=e=>e.preventDefault();
 $("file").onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();
  img.onload=()=>{const c=el("canvas");c.width=c.height=256;const s=Math.min(img.width,img.height);
   c.getContext("2d").drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,256,256);p.pic=c.toDataURL("image/jpeg",.8);URL.revokeObjectURL(img.src);save();ava($("big"),"",p.pic);ava($("me").firstElementChild,"",p.pic);sendMe()};
  img.src=URL.createObjectURL(f)};
 function draw(){
+ $("text").closest("footer").classList.toggle("typed",!!$("text").value.trim());
  const i=$("text"),m=$("mirror"),a=Array.from(i.value);let k=0;
  while(k<m.children.length&&m.children[k].textContent===a[k])k++;
  while(m.children.length>k)m.lastChild.remove();
@@ -192,8 +230,8 @@ function draw(){
 }
 ["input","keyup","click","select","scroll","focus"].forEach(v=>$("text").addEventListener(v,()=>requestAnimationFrame(draw)));
 document.addEventListener("selectionchange",draw);
-addEventListener("pointermove",e=>document.querySelectorAll(".glass").forEach(g=>{const r=g.getBoundingClientRect();g.style.setProperty("--x",e.clientX-r.x+"px");g.style.setProperty("--y",e.clientY-r.y+"px")}));
-$("send").onclick=send;$("text").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing)send()};
+addEventListener("pointermove",e=>e.pointerType==="mouse"&&document.querySelectorAll(".glass").forEach(g=>{const r=g.getBoundingClientRect();g.style.setProperty("--x",e.clientX-r.x+"px");g.style.setProperty("--y",e.clientY-r.y+"px")}));
+$("send").onclick=send;$("text").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing&&p.enter!=="off")send()};
 $("logo").onclick=()=>{
  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
  const r=$("logo").getBoundingClientRect();
@@ -202,7 +240,7 @@ $("logo").onclick=()=>{
   e.onanimationend=()=>e.remove();document.body.append(e)}
 };
 $("back").onclick=()=>document.body.classList.remove("chatting");
-list(true);open_();show();connect();
+look();list(true);open_();show();$("server").value=p.server;$("code").value=p.code;if(p.login)connect();else{if(p.uid)$("old").value=p.uid+":"+p.key;$("auth").showModal()}
 </script>
 </body>
 </html>

@@ -9,6 +9,8 @@ import java.io.*;
 public class Main extends Activity {
   WebView web;
   ValueCallback<Uri[]> pick;
+  int top, bot;
+  void insets() { float d = getResources().getDisplayMetrics().density; web.evaluateJavascript("document.documentElement.style.setProperty('--top','" + (int)(top / d) + "px');document.documentElement.style.setProperty('--bot','" + (int)(bot / d) + "px')", null); }
   protected void onCreate(Bundle b) {
     super.onCreate(b);
     web = new WebView(this);
@@ -16,7 +18,15 @@ public class Main extends Activity {
     web.setBackgroundColor(0xff000000);
     web.getSettings().setJavaScriptEnabled(true);
     web.getSettings().setDomStorageEnabled(true);
-    web.setWebViewClient(new WebViewClient());
+    getWindow().setStatusBarColor(0);
+    getWindow().setNavigationBarColor(0);
+    if (Build.VERSION.SDK_INT >= 29) getWindow().setNavigationBarContrastEnforced(false);
+    web.setSystemUiVisibility(0x100 | 0x200 | 0x400);
+    web.setOverScrollMode(2);
+    web.setLongClickable(false);
+    web.setHapticFeedbackEnabled(false);
+    web.setOnApplyWindowInsetsListener((v, i) -> { top = i.getSystemWindowInsetTop(); bot = i.getSystemWindowInsetBottom(); insets(); return i; });
+    web.setWebViewClient(new WebViewClient() { public void onPageFinished(WebView v, String u) { insets(); } });
     web.setWebChromeClient(new WebChromeClient() {
       public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
         if (pick != null) pick.onReceiveValue(null);
