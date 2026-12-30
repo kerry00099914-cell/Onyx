@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Onyx для Windows</title>
+<meta name="claude:search" content="Прототип мессенджера «Onyx» для Windows: чёрно-белый стеклянный интерфейс в духе iOS. Можно переключать чаты, писать демо-сообщения, ставить свою аватарку и смотреть анимации.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{color-scheme:dark;--fg:#fff;--dim:#a5a5a8;--g:rgba(255,255,255,.09);--spring:cubic-bezier(.34,1.45,.5,1);box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;color:var(--fg);font:15px "Segoe UI",system-ui,sans-serif;overflow:hidden}
+body:before{content:"";position:fixed;inset:-20%;background:radial-gradient(ellipse 45% 35% at 55% 30%,rgba(255,255,255,.2),transparent),radial-gradient(ellipse 35% 40% at 82% 72%,rgba(255,255,255,.14),transparent);animation:drift 14s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(-7%,5%) scale(1.1)}}
+.glass{background:var(--g);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.12);box-shadow:inset 1px 1px 0 rgba(255,255,255,.18),0 10px 30px rgba(0,0,0,.45)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;transition:transform .35s var(--spring),background .2s}
+button:active{transform:scale(.9)}
+#app{position:relative;display:flex;gap:12px;height:100%;padding:12px}
+aside{width:clamp(130px,32%,320px);border-radius:28px;padding:12px;display:flex;flex-direction:column;gap:4px;overflow:auto}
+#logo{position:relative;align-self:flex-start;font-size:30px;font-weight:800;padding:0 10px 8px}
+.chat{display:flex;gap:10px;align-items:center;padding:9px;border-radius:30px;text-align:left;flex:none}
+.chat:hover{background:var(--g)}.chat.on{background:rgba(255,255,255,.16)}
+.chat div{min-width:0}.chat small{display:block;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ava{flex:none;width:46px;height:46px;border-radius:50%;background:#3a3a3c center/cover;display:grid;place-items:center;font-weight:700}
+#me{margin-top:auto}
+main{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+header,footer{display:flex;gap:10px;align-items:center;border-radius:32px;padding:8px}
+header h1{margin:0;font-size:17px}header small{color:var(--dim)}
+#msgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:7px;padding:8px}
+#msgs.sw{animation:sw .45s var(--spring)}
+@keyframes sw{from{opacity:0;transform:translateX(40px) scale(.97)}}
+.m{align-self:flex-start;max-width:75%;padding:10px 15px;border-radius:22px;overflow-wrap:anywhere;flex:none}
+.m.my{align-self:flex-end;background:#f2f2f2;color:#000}
+.m.new{animation:pop .5s var(--spring)}
+@keyframes pop{from{opacity:0;transform:translateY(50px) scale(.6)}}
+.voice{display:flex;gap:10px;align-items:center}
+.voice button{width:40px;height:40px;border-radius:50%;background:#fff;color:#000}
+.voice i{display:inline-block;width:3px;margin-right:3px;border-radius:2px;background:#fff;vertical-align:middle;opacity:.45;transition:transform .2s}
+.voice.play i{opacity:1;animation:w .5s ease-in-out infinite alternate}
+@keyframes w{to{transform:scaleY(.35)}}
+input[type=text]{flex:1;min-width:0;background:none;border:0;outline:0;padding:10px 14px}
+.round{flex:none;width:44px;height:44px;border-radius:50%;background:var(--g)}
+dialog{width:min(340px,92vw);border-radius:34px;color:var(--fg);padding:24px;text-align:center;background:rgba(30,30,30,.75)}
+dialog[open]{animation:pop .5s var(--spring)}
+dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(6px)}
+dialog .ava{width:110px;height:110px;font-size:40px;margin:0 auto 12px}
+dialog input[type=text]{display:block;width:100%;margin:8px 0;background:var(--g);border-radius:22px}
+.btn{display:inline-block;padding:10px 18px;border-radius:22px;background:var(--g);margin:4px;cursor:pointer}
+.ripple{position:fixed;border-radius:50%;pointer-events:none;z-index:5;background:radial-gradient(circle closest-side,transparent 58%,rgba(0,0,0,.55) 68%,rgba(255,255,255,.08) 76%,rgba(255,255,255,.75) 84%,rgba(255,255,255,.12) 91%,rgba(0,0,0,.4) 95%,transparent 100%);filter:drop-shadow(0 4px 4px rgba(0,0,0,.6));animation:ripple 1.3s cubic-bezier(.2,.6,.3,1) both}
+.ripple:after{content:"";position:absolute;inset:8%;border-radius:50%;box-shadow:inset 2px 3px 4px rgba(255,255,255,.3),inset -2px -3px 5px rgba(0,0,0,.6)}
+@keyframes ripple{0%{opacity:0;transform:perspective(200px) rotateX(48deg) translateZ(14px) scale(.2)}25%{opacity:.7}100%{opacity:0;transform:perspective(200px) rotateX(48deg) translateZ(0) scale(1.1)}}
+.field{position:relative;flex:1;min-width:0;overflow:hidden}
+.field input{width:100%;color:transparent;caret-color:transparent}
+.field input,#mirror{font-kerning:none;font-variant-ligatures:none}
+#mirror{position:absolute;left:14px;top:10px;white-space:pre;pointer-events:none;line-height:20px}
+#mirror span{display:inline-block;animation:ch .28s ease-out}
+@keyframes ch{from{opacity:0;transform:translateY(5px);filter:blur(4px)}}
+#caret{position:absolute;top:10px;left:14px;width:2px;height:20px;border-radius:1px;background:#fff;opacity:0;transition:transform .14s cubic-bezier(.2,.8,.3,1),opacity .2s}
+.field:focus-within #caret{opacity:1;animation:blink 1.1s ease-in-out infinite}
+@keyframes blink{50%{opacity:.25}}
+.chat{animation:rise .6s var(--spring) backwards}
+.chat.on{background:none}#list{position:relative}#list .chat{position:relative}
+#pill{position:absolute;left:0;right:0;top:0;border-radius:30px;background:rgba(255,255,255,.15);transition:transform .5s var(--spring)}
+#msgs .m{animation:rise .5s var(--spring) backwards}
+#msgs .m.new{animation:pop .5s var(--spring)}
+@keyframes rise{from{opacity:0;transform:translateY(16px);filter:blur(6px)}}
+.glass{position:relative}
+.glass:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(180px circle at var(--x,-300px) var(--y,-300px),rgba(255,255,255,.08),transparent 70%)}
+dialog.glass{position:fixed}
+@media(prefers-reduced-motion:reduce){*,body:before{animation:none!important;transition:none!important}}
+.m img,.m video{display:block;max-width:100%;max-height:320px;border-radius:14px}.m a{color:inherit}.m .who{display:block;color:var(--dim)}.m .time{font-size:11px;opacity:.55;margin-left:8px}
+#back{display:none}dialog{max-height:92vh;overflow:auto}
+@media(max-width:640px){#app{padding:8px}aside{width:100%}main,body.chatting aside{display:none}body.chatting main{display:flex}#back{display:block}footer{gap:4px}}
+</style>
+</head>
+<body>
+<div id="app">
+<aside class="glass"><button id="logo">Onyx</button><div id="list"></div>
+<button class="chat" id="me"><span class="ava">Я</span><div>Профиль<small>аватарка и описание</small></div></button></aside>
+<main>
+<header class="glass"><button class="round" id="back" aria-label="Назад">‹</button><span class="ava" id="hAva"></span><div><h1 id="hName"></h1><small id="hSub"></small></div></header>
+<div id="msgs"></div>
+<footer class="glass"><button class="round" id="clip" aria-label="Прикрепить">+</button><input type="file" id="any" multiple hidden><div class="field"><input type="text" id="text" placeholder="Сообщение" aria-label="Сообщение" autocomplete="off"><div id="mirror" aria-hidden="true"></div><div id="caret"></div></div><button class="round" id="mic" aria-label="Голосовое">●</button><button class="round" id="send" aria-label="Отправить">➤</button></footer>
+</main>
+</div>
+<dialog id="prof" class="glass">
+<div class="ava" id="big">Я</div>
+<label class="btn">Выбрать фото<input type="file" id="file" accept="image/*" hidden></label>
+<input type="text" id="name" placeholder="Имя" aria-label="Имя">
+<input type="text" id="about" placeholder="О себе" aria-label="О себе">
+<input type="text" id="server" placeholder="Адрес сервера" aria-label="Адрес сервера">
+<input type="text" id="code" placeholder="Код приглашения" aria-label="Код приглашения">
+<input type="text" id="acc" placeholder="Код аккаунта" aria-label="Код аккаунта (секретный)"><small style="display:block;color:var(--dim)">Код аккаунта секретный. Вставь его на другом своём устройстве.</small>
+<button class="btn" id="close">Готово</button>
+</dialog>
+<script>
+const $=id=>document.getElementById(id),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+let p={name:"",about:"",pic:"",server:"",code:""},ws,timer,users=[],msgs=[],cur="",unread={},rec;
+try{p=Object.assign(p,JSON.parse(localStorage.getItem("echo-profile")))}catch(e){}
+const save=()=>{try{localStorage.setItem("echo-profile",JSON.stringify(p))}catch(e){}};
+if(!p.uid)p.uid=crypto.randomUUID();if(!p.key)p.key=crypto.randomUUID();save();
+const host=()=>p.server.replace(/^\w+:\/\//,"").replace(/\/+$/,""),local=()=>/^(localhost|127\.)/.test(host());
+const url=(path,q="",w)=>(w?(local()?"ws":"wss"):(local()?"http":"https"))+"://"+host()+path+"?"+new URLSearchParams({code:p.code,uid:p.uid,key:p.key})+q;
+const user=id=>users.find(u=>u.uid===id)||{name:"Аноним",pic:""};
+const chatOf=m=>m.dst===""?"":m.src===p.uid?m.dst:m.src;
+function ava(e,name,pic){e.style.backgroundImage=pic?`url("${pic}")`:"";e.textContent=pic?"":(name[0]||"?")}
+const pill=el("div");pill.id="pill";
+function list(anim){
+ const ids=["",...users.filter(u=>u.uid!==p.uid).map(u=>u.uid)];
+ $("list").replaceChildren(pill,...ids.map(id=>{
+  const u=id?user(id):{name:"Банда",pic:""},last=msgs.filter(m=>chatOf(m)===id).at(-1);
+  const b=el("button","chat"+(id===cur?" on":""));b.style.width="100%";if(!anim)b.style.animation="none";
+  const a=el("span","ava");ava(a,u.name,u.pic);const d=el("div");
+  d.append(el("span",0,u.name+(unread[id]?` (${unread[id]})`:"")),el("small",0,last?last.text||last.fname:""));b.append(a,d);
+  b.onclick=()=>{cur=id;delete unread[id];document.body.classList.add("chatting");list();open_()};b.dataset.id=id;return b}));
+ const on=$("list").querySelector(".on");if(on){pill.style.height=on.offsetHeight+"px";pill.style.transform=`translateY(${on.offsetTop}px)`}
+}
+function head(){
+ const u=cur?user(cur):{name:"Банда",pic:""};ava($("hAva"),u.name,u.pic);$("hName").textContent=u.name;
+ $("hSub").textContent=!ws||ws.readyState!==1?(p.server?"нет связи":"настрой подключение в профиле"):cur?(u.on?"в сети":"не в сети")+(u.about?" · "+u.about:""):users.filter(x=>x.on).length+" в сети";
+}
+function bubble(m,fresh){
+ const my=m.src===p.uid,d=el("div","m "+(my?"my":"glass")+(fresh?" new":""));
+ if(!my&&!m.dst)d.append(el("small","who",user(m.src).name));
+ if(m.file){
+  const src=url("/file","&id="+m.file);
+  if(/^image\/(png|jpe?g|gif|webp)/.test(m.mime)){const i=el("img");i.src=src;i.alt=m.fname;d.append(i)}
+  else if(m.mime.startsWith("video/")){const v=el("video");v.src=src;v.controls=true;d.append(v)}
+  else if(m.mime.startsWith("audio/")){
+   const v=el("div","voice"),b=el("button",0,"▶"),w=el("span"),a=new Audio();b.ariaLabel="Слушать";
+   for(let k=0;k<22;k++){const i=el("i");i.style.height=8+(k*37%23)+"px";i.style.animationDelay=k*.05+"s";w.append(i)}
+   b.onclick=()=>{if(!a.src)a.src=src;a.paused?a.play():a.pause()};
+   a.onplay=()=>{v.classList.add("play");b.textContent="❚❚"};a.onpause=()=>{v.classList.remove("play");b.textContent="▶"};
+   v.append(b,w);d.append(v)}
+  else{const l=el("a",0,"📎 "+m.fname);l.href=src+"&dl=1";d.append(l)}
+ }else d.append(m.text);
+ d.append(el("small","time",new Date(m.ts).toLocaleTimeString("ru",{hour:"2-digit",minute:"2-digit"})));
+ $("msgs").append(d);$("msgs").scrollTop=1e9;
+}
+function open_(){
+ const m=$("msgs");head();m.replaceChildren();
+ msgs.filter(x=>chatOf(x)===cur).forEach(x=>bubble(x));
+ m.classList.remove("sw");void m.offsetWidth;m.classList.add("sw");setTimeout(()=>m.scrollTop=1e9,300);
+}
+const post=o=>{if(ws&&ws.readyState===1){ws.send(JSON.stringify(o));return true}return false};
+const sendMe=()=>(p.name||p.pic)&&post({me:{name:p.name,about:p.about,pic:p.pic}});
+function connect(){
+ clearTimeout(timer);if(ws){ws.onclose=null;ws.close();ws=null}head();
+ if(!p.server||!p.code)return;
+ try{ws=new WebSocket(url("/","",true))}catch(e){return}
+ ws.onopen=()=>{sendMe();head()};
+ ws.onclose=()=>{head();timer=setTimeout(connect,3000)};
+ ws.onmessage=e=>{const d=JSON.parse(e.data);
+  if(d.history){msgs=d.history;open_()}
+  if(d.users){users=d.users;const me=users.find(u=>u.uid===p.uid);if(me&&!p.name&&!p.pic&&me.name!=="Аноним"){p.name=me.name;p.about=me.about;p.pic=me.pic;save();ava($("me").firstElementChild,p.name,p.pic)}head()}
+  if(d.msg){msgs.push(d.msg);const c=chatOf(d.msg);if(c===cur)bubble(d.msg,true);else unread[c]=(unread[c]||0)+1}
+  list()};
+}
+function send(){const t=$("text").value.trim();if(t&&post({dst:cur,text:t})){$("text").value="";draw()}}
+async function upload(blob,fname){
+ const dst=cur;
+ if(blob.size>20e6)return alert("Максимум 20 МБ");
+ $("hSub").textContent="отправляю "+fname+"…";
+ try{const r=await fetch(url("/up"),{method:"POST",body:blob});if(!r.ok)throw 0;
+  if(!post({dst,file:await r.text(),fname,mime:blob.type||"application/octet-stream"}))throw 0}
+ catch(e){alert("Не отправилось")}
+ head();
+}
+$("clip").onclick=()=>$("any").click();
+$("any").onchange=e=>{[...e.target.files].forEach(f=>upload(f,f.name));e.target.value=""};
+$("mic").onclick=async()=>{
+ if(rec){rec.stop();return}
+ try{const st=await navigator.mediaDevices.getUserMedia({audio:true}),parts=[],r=new MediaRecorder(st);
+  r.ondataavailable=e=>parts.push(e.data);
+  r.onstop=()=>{st.getTracks().forEach(t=>t.stop());rec=null;$("mic").textContent="●";upload(new Blob(parts,{type:"audio/webm"}),"Голосовое.webm")};
+  r.start();rec=r;$("mic").textContent="■"}catch(e){alert("Нет доступа к микрофону")}
+};
+function show(){$("acc").value=p.uid+":"+p.key;ava($("big"),p.name||"Я",p.pic);ava($("me").firstElementChild,p.name||"Я",p.pic);for(const k of ["name","about","server","code"])$(k).value=p[k]}
+$("me").onclick=()=>{show();$("prof").showModal()};
+$("close").onclick=()=>{const [u,k]=$("acc").value.trim().split(":");if(u&&k&&u!==p.uid){p.uid=u;p.key=k;p.name=p.about=p.pic="";for(const i of ["name","about"])$(i).value="";msgs=[];cur=""}for(const k of ["name","about","server","code"])p[k]=$(k).value.trim();save();show();$("prof").close();connect()};
+$("file").onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();
+ img.onload=()=>{const c=el("canvas");c.width=c.height=256;const s=Math.min(img.width,img.height);
+  c.getContext("2d").drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,256,256);p.pic=c.toDataURL("image/jpeg",.8);URL.revokeObjectURL(img.src);save();ava($("big"),"",p.pic);ava($("me").firstElementChild,"",p.pic);sendMe()};
+ img.src=URL.createObjectURL(f)};
+function draw(){
+ const i=$("text"),m=$("mirror"),a=Array.from(i.value);let k=0;
+ while(k<m.children.length&&m.children[k].textContent===a[k])k++;
+ while(m.children.length>k)m.lastChild.remove();
+ for(;k<a.length;k++){const e=document.createElement("span");e.textContent=a[k];m.append(e)}
+ let n=0,x=0;for(const e of m.children){if(n>=i.selectionStart)break;n+=e.textContent.length;x=e.offsetLeft+e.offsetWidth}
+ m.style.transform=`translateX(${-i.scrollLeft}px)`;$("caret").style.transform=`translateX(${x-i.scrollLeft}px)`;
+}
+["input","keyup","click","select","scroll","focus"].forEach(v=>$("text").addEventListener(v,()=>requestAnimationFrame(draw)));
+document.addEventListener("selectionchange",draw);
+addEventListener("pointermove",e=>document.querySelectorAll(".glass").forEach(g=>{const r=g.getBoundingClientRect();g.style.setProperty("--x",e.clientX-r.x+"px");g.style.setProperty("--y",e.clientY-r.y+"px")}));
+$("send").onclick=send;$("text").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing)send()};
+$("logo").onclick=()=>{
+ if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+ const r=$("logo").getBoundingClientRect();
+ for(let k=0;k<7;k++){const e=document.createElement("span"),d=26+Math.random()*44;e.className="ripple";
+  e.style.cssText=`width:${d}px;height:${d}px;left:${r.x+10+Math.random()*(r.width-20)-d/2}px;top:${r.y+8+Math.random()*(r.height-8)-d/2}px;animation-delay:${Math.random()*.5}s`;
+  e.onanimationend=()=>e.remove();document.body.append(e)}
+};
+$("back").onclick=()=>document.body.classList.remove("chatting");
+list(true);open_();show();connect();
+</script>
+</body>
+</html>
